@@ -1,7 +1,7 @@
 {
   "books": [
     {
-      "title": "Learn WinUI 3, Second Edition",
+      "title": "Learn WinUI 3, 2nd Edition",
       "author": "Alvin Ashcraft",
       "imageUrl": "https://m.media-amazon.com/images/I/41N4UX+uKDL._SS135_.jpg",
       "productUrl": "https://www.amazon.com/dp/1805120069/?tag=amavin-20",
@@ -22,11 +22,11 @@
       "description": "A step-by-step, screenshot-by-screenshot guide to writing, researching, analyzing, and automating with ChatGPT"
     },
     {
-      "title": "C, C++, and C# Programming for Beginners",
-      "author": "Mark J. Price",
-      "imageUrl": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/41RIRdTsuyL._SS135_.jpg",
-      "productUrl": "https://www.amazon.com/dp/1806021293/?tag=amavin-20",
-      "description": "Write real programs, master memory management, and build your first web apps and 3D games with AI."
+      "title": "Software Architecture Made Simple",
+      "author": "Chris Woodruff",
+      "imageUrl": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/41ncJKywoBL._SS135_.jpg",
+      "productUrl": "https://www.amazon.com/dp/B0GT4N5MHS/?tag=amavin-20",
+      "description": "A 'Simplicity-First' Approach to Software in the Age of Complexity."
     },
     {
       "title": "Building Agentic Applications with MCP and .NET",
