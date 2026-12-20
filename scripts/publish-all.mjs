@@ -11,6 +11,9 @@
 //   VSCE_PAT  - Marketplace personal access token
 //   OVSX_PAT  - Open VSX personal access token
 //
+// This is a local PAT-based fallback. Releases normally publish through
+// .github/workflows/publish.yml using Trusted Publishing (OIDC).
+//
 // The script intentionally fails fast: if the Marketplace publish
 // fails, Open VSX is skipped so the two registries don't drift out
 // of sync.

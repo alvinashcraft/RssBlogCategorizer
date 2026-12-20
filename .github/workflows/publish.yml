@@ -1,0 +1,131 @@
+name: Publish Extension
+
+# Publishes to the Visual Studio Marketplace and Open VSX using Trusted
+# Publishing (OIDC). No PATs are stored in this repository. Both registries
+# have a trusted-publisher policy that names this workflow file and the
+# "publish" environment, so renaming either requires updating those policies.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Publish as a pre-release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-extension
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      vsix: ${{ steps.version.outputs.vsix }}
+      vsce: ${{ steps.version.outputs.vsce }}
+      ovsx: ${{ steps.version.outputs.ovsx }}
+    env:
+      PRERELEASE: ${{ inputs.prerelease || github.event.release.prerelease || false }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Resolve version
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ -n "$RELEASE_TAG" ] && [ "${RELEASE_TAG#v}" != "$version" ]; then
+            echo "::error::Release tag '$RELEASE_TAG' does not match package.json version '$version'."
+            exit 1
+          fi
+          echo "vsix=rss-blog-categorizer-$version.vsix" >> "$GITHUB_OUTPUT"
+          echo "vsce=$(node -p "require('./node_modules/@vscode/vsce/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "ovsx=$(node -p "require('./node_modules/ovsx/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Run basic tests
+        run: npm run test:basic
+
+      - name: Package VSIX
+        env:
+          VSIX: ${{ steps.version.outputs.vsix }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--pre-release); fi
+          npx vsce package "${flags[@]}" --out "$VSIX"
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: ${{ steps.version.outputs.vsix }}
+          if-no-files-found: error
+
+  publish-marketplace:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - name: Publish to Visual Studio Marketplace
+        env:
+          VSIX: ${{ needs.package.outputs.vsix }}
+          VSCE_VERSION: ${{ needs.package.outputs.vsce }}
+        run: npm exec --yes --package="@vscode/vsce@$VSCE_VERSION" -- vsce publish --oidc --packagePath "$VSIX"
+
+  publish-open-vsx:
+    needs: [package, publish-marketplace]
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - name: Publish to Open VSX
+        env:
+          VSIX: ${{ needs.package.outputs.vsix }}
+          OVSX_VERSION: ${{ needs.package.outputs.ovsx }}
+        run: npm exec --yes --package="ovsx@$OVSX_VERSION" -- ovsx publish "$VSIX" --trusted-publishing
+
+  attach-release:
+    if: github.event_name == 'release'
+    needs: [package, publish-open-vsx]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - name: Attach VSIX to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          VSIX: ${{ needs.package.outputs.vsix }}
+        run: gh release upload "$RELEASE_TAG" "$VSIX" --repo "$GITHUB_REPOSITORY" --clobber

@@ -65,7 +65,7 @@ export class EditorManager {
             {
                 enableScripts: true,
                 localResourceRoots: [
-                    vscode.Uri.file(path.join(this.context.extensionPath, 'media')),
+                    vscode.Uri.file(this.tinyMceDirectory),
                     vscode.Uri.file(path.join(this.context.extensionPath, 'webview'))
                 ],
                 retainContextWhenHidden: true
@@ -169,15 +169,19 @@ export class EditorManager {
         }
     }
     
+    private get tinyMceDirectory(): string {
+        return path.join(this.context.extensionPath, 'dist', 'tinymce');
+    }
+
     private getHtmlWebviewContent(htmlContent: string): string {
         if (!this.panel) {
             throw new Error('Panel not initialized');
         }
         
-        const tinyMcePath = path.join(this.context.extensionPath, 'media', 'tinymce', 'tinymce.min.js');
+        const tinyMcePath = path.join(this.tinyMceDirectory, 'tinymce.min.js');
         const tinyMceUri = this.panel.webview.asWebviewUri(vscode.Uri.file(tinyMcePath));
         const baseUrl = this.panel.webview.asWebviewUri(
-            vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'tinymce'))
+            vscode.Uri.file(this.tinyMceDirectory)
         ).toString();
         
         // Extract only the body content from the HTML file

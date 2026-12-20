@@ -350,7 +350,8 @@ See the [VS Code Localization documentation](https://code.visualstudio.com/api/r
 
 ## Development
 
-Use Node.js 20 or later for development and VSIX packaging.
+Use Node.js 22 or later for development and VSIX packaging.
+The build bundles the installed TinyMCE distribution for the HTML editor.
 For dependency-only updates, run `npm run compile`, `npm run test:basic`,
 and `npm run vsce:package` before release.
 

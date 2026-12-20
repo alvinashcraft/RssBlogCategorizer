@@ -4,6 +4,25 @@ All notable changes to the "Dev Feed Curator" extension will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.12.0] - Unreleased
+
+### Publishing and author mappings
+
+- The release workflow uses Trusted Publishing (OIDC) to publish to the VS Code
+  Marketplace and Open VSX without stored Personal Access Tokens
+- Development and packaging now require Node.js 22 or later
+- Updated author mappings
+
+### Dependencies
+
+- `@vscode/vsce` 3.9.2 → 4.1.1 (adds `--oidc` Trusted Publishing)
+- `ovsx` 1.0.0 → 1.5.0 (adds `--trusted-publishing`)
+- `tinymce` 8.3.1 → 8.12.0
+- `mocha` 10.8.2 → 11.x (fixes test runner startup on newer Node.js releases)
+- `webpack` 5.112.2 → 5.114.1 and `webpack-cli` 5.1.4 → 7.3.3
+- `copy-webpack-plugin` 13.0.1 → 14.0.0
+- `markdownlint-cli` 0.47.0 → 0.50.1
+
 ## [3.11.0] - 2026-06-08
 
 ### Fixed

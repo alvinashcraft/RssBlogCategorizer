@@ -1,7 +1,24 @@
 import * as assert from 'assert';
+import { readFileSync } from 'fs';
+import * as path from 'path';
 import * as vscode from 'vscode';
 
 describe('Extension Integration Tests', () => {
+  it('should bundle TinyMCE and its webview assets from the installed package', () => {
+    const extension = vscode.extensions.getExtension('alvinashcraft.rss-blog-categorizer');
+    assert.ok(extension, 'Extension should be installed');
+    const installedDirectory = path.dirname(require.resolve('tinymce'));
+    const bundledDirectory = path.join(extension.extensionPath, 'dist', 'tinymce');
+
+    for (const asset of ['tinymce.min.js', 'themes/silver/theme.min.js', 'skins/ui/oxide/skin.min.css']) {
+      assert.deepStrictEqual(
+        readFileSync(path.join(bundledDirectory, asset)),
+        readFileSync(path.join(installedDirectory, asset)),
+        `Bundled ${asset} should match the installed TinyMCE package`
+      );
+    }
+  });
+
   it('should activate the extension', async () => {
     const extension = vscode.extensions.getExtension('alvinashcraft.rss-blog-categorizer');
     

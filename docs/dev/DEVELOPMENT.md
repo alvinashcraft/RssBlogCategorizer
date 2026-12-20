@@ -4,7 +4,7 @@ This guide contains developer-specific instructions for building, testing, and c
 
 ## Prerequisites
 
-- Node.js (20 or later, required by the VSCE 3.x packaging toolchain)
+- Node.js 22 or later (required by `@vscode/vsce` 4.x and `ovsx`)
 - Visual Studio Code
 - TypeScript
 
@@ -164,7 +164,61 @@ minimums in `package.json` so clean installs receive the intended fixes.
 
 ## Publishing
 
-The extension can be published to both the VS Code Marketplace and the Open VSX Registry. Personal Access Tokens are read from environment variables: `VSCE_PAT` for the VS Code Marketplace and `OVSX_PAT` for Open VSX.
+Releases are published to both the VS Code Marketplace and the Open VSX
+Registry by the [Publish Extension](../../.github/workflows/publish.yml)
+GitHub Actions workflow using **Trusted Publishing** (OpenID Connect). No
+Personal Access Tokens are stored in the repository: each registry exchanges
+the workflow's short-lived GitHub OIDC token for a publishing credential that
+expires within minutes.
+
+### Publishing a release
+
+1. Update the version in `package.json` and merge the release PR into `main`.
+1. Create a GitHub release with a tag matching the version (for example,
+   `v3.12.0`). Mark it as a pre-release to publish a pre-release build.
+1. Publishing the release triggers the workflow, which installs dependencies,
+   runs `npm run test:basic`, packages the VSIX, publishes it to the
+   Marketplace (`vsce publish --oidc`), then to Open VSX
+   (`ovsx publish --trusted-publishing`), and attaches the VSIX to the release.
+
+The workflow fails if the release tag doesn't match `package.json`. It can
+also be started manually from the **Actions** tab (`workflow_dispatch`), with
+an optional pre-release toggle; manual runs upload the VSIX as a workflow
+artifact instead of a release asset.
+
+If publishing or release attachment fails, choose **Re-run failed jobs** in
+the original workflow run. Successful jobs are not repeated, and the remaining
+jobs download the original VSIX. Do not start a new run to recover a partially
+published release.
+
+### Trusted Publishing configuration
+
+Both registry publishing jobs run in the `publish` GitHub environment. Approve
+deployment requests if prompted. Both registries have a trusted-publisher
+policy with these values:
+
+| Field | Value |
+| ----- | ----- |
+| Repository owner | `alvinashcraft` |
+| Repository | `RssBlogCategorizer` |
+| Workflow | `publish.yml` |
+| Environment | `publish` |
+
+Policies are managed on the Marketplace publisher's **Trusted Publishing**
+page (<https://marketplace.visualstudio.com/manage>) and under Open VSX
+**Settings > Trusted Publishers**. Renaming the workflow file or environment
+requires updating both policies.
+
+If a publish fails with an authentication error, check that the job has
+`id-token: write`, that the policy values match exactly, and that `publisher`
+in `package.json` is the Marketplace publisher ID (`alvinashcraft`).
+
+### Local publishing (fallback)
+
+The npm scripts below still publish from a local machine using Personal
+Access Tokens read from `VSCE_PAT` (VS Code Marketplace) and `OVSX_PAT`
+(Open VSX). Marketplace publishing with a global Azure DevOps PAT stops
+working on January 27, 2027; use the Trusted Publishing workflow instead.
 
 ```bash
 # Publish to the VS Code Marketplace only (uses VSCE_PAT)
@@ -332,7 +386,9 @@ Press `F5` to launch the Extension Development Host with debug capabilities:
 3. Run tests to ensure everything works
 4. Build VSIX package: `npm run vsce:package`
 5. Test the packaged extension
-6. Create release and upload VSIX file
+6. Merge to `main` and create a GitHub release tagged `v<version>`; the
+   [Publish Extension](../../.github/workflows/publish.yml) workflow publishes
+   to both registries and attaches the VSIX (see [Publishing](#publishing))
 
 ## Architecture Overview
 
