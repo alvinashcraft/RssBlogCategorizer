@@ -8,7 +8,8 @@ Successfully implemented a TinyMCE-based WYSIWYG editor for the Dev Feed Curator
 ### 1. **New Files Created**
 - **`src/editorManager.ts`** - Core editor management class that handles webview creation, TinyMCE initialization, and content updates
 - **`webview/editor.html`** - HTML template for the TinyMCE editor interface with VS Code theming
-- **`media/tinymce/`** - Complete TinyMCE library copied from node_modules (all necessary assets, plugins, themes, and skins)
+- **`dist/tinymce/`** - TinyMCE distribution copied from the installed npm
+  package by webpack, including plugins, themes, and skins
 
 ### 2. **Modified Files**
 
@@ -147,6 +148,7 @@ npm run package       # Creates production build
 ```
 
 ### File Structure
+
 ```
 DevFeedCategorizer/
 ├── src/
@@ -155,16 +157,9 @@ DevFeedCategorizer/
 │   └── exportManager.ts       # Export with editor prompt
 ├── webview/
 │   └── editor.html            # TinyMCE webview template
-├── media/
-│   └── tinymce/               # Complete TinyMCE distribution
-│       ├── tinymce.min.js
-│       ├── themes/
-│       ├── plugins/
-│       ├── skins/
-│       └── ...
 └── dist/                      # Compiled output (gitignored)
     ├── extension.js
-    ├── media/                 # Copied by webpack
+    ├── tinymce/               # Installed TinyMCE distribution
     └── webview/               # Copied by webpack
 ```
 

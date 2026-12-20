@@ -186,10 +186,16 @@ also be started manually from the **Actions** tab (`workflow_dispatch`), with
 an optional pre-release toggle; manual runs upload the VSIX as a workflow
 artifact instead of a release asset.
 
+If publishing or release attachment fails, choose **Re-run failed jobs** in
+the original workflow run. Successful jobs are not repeated, and the remaining
+jobs download the original VSIX. Do not start a new run to recover a partially
+published release.
+
 ### Trusted Publishing configuration
 
-The workflow runs in the `publish` GitHub environment. Both registries have a
-trusted-publisher policy with these values:
+Both registry publishing jobs run in the `publish` GitHub environment. Approve
+deployment requests if prompted. Both registries have a trusted-publisher
+policy with these values:
 
 | Field | Value |
 | ----- | ----- |

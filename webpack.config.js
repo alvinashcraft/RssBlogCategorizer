@@ -44,7 +44,7 @@ const extensionConfig = {
   plugins: [
     new CopyPlugin({
       patterns: [
-        { from: 'media', to: 'media' },
+        { from: path.dirname(require.resolve('tinymce')), to: 'tinymce', info: { minimized: true } },
         { from: 'webview', to: 'webview' },
         { from: 'l10n', to: 'l10n' }
       ]
